@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Premier League 2024/25</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0d0d1a;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #37003c, #6a0f8e);
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 4px 20px rgba(106,15,142,0.5);
+    }
+
+    .pl-badge {
+      width: 52px;
+      height: 52px;
+      background: #00ff87;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #37003c;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      font-size: 13px;
+      color: #c084fc;
+      margin-top: 2px;
+    }
+
+    .tabs {
+      display: flex;
+      background: #13132b;
+      border-bottom: 1px solid #2a2a4a;
+      padding: 0 32px;
+    }
+
+    .tab {
+      padding: 14px 24px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      color: #888;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .tab:hover { color: #c084fc; }
+
+    .tab.active {
+      color: #00ff87;
+      border-bottom-color: #00ff87;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 24px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ── Standings ── */
+    .standings-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .standings-table thead th {
+      background: #1e1e3f;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+    }
+
+    .standings-table thead th:nth-child(2) { text-align: left; }
+
+    .standings-table tbody tr {
+      border-bottom: 1px solid #1e1e3f;
+      transition: background 0.15s;
+    }
+
+    .standings-table tbody tr:hover { background: #1a1a35; }
+
+    .standings-table tbody td {
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .standings-table tbody td:nth-child(2) { text-align: left; }
+
+    .rank { font-weight: 700; font-size: 15px; }
+
+    .rank.cl { color: #00ff87; }
+    .rank.el { color: #f59e0b; }
+    .rank.conf { color: #60a5fa; }
+    .rank.rel { color: #ef4444; }
+
+    .team-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .team-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .team-name { font-weight: 600; }
+
+    .pts { font-weight: 700; font-size: 15px; color: #fff; }
+
+    .form-badges { display: flex; gap: 3px; justify-content: center; }
+    .form-badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .form-badge.W { background: #16a34a; color: #fff; }
+    .form-badge.D { background: #ca8a04; color: #fff; }
+    .form-badge.L { background: #dc2626; color: #fff; }
+
+    /* ── Stats Filters ── */
+    .stat-filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border-radius: 20px;
+      border: 1px solid #2a2a4a;
+      background: transparent;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-btn:hover { border-color: #c084fc; color: #c084fc; }
+    .filter-btn.active { background: #6a0f8e; border-color: #6a0f8e; color: #fff; }
+
+    /* ── Player Stats ── */
+    .stats-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .stats-table thead th {
+      background: #1e1e3f;
+      padding: 12px 14px;
+      text-align: center;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #888;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-table thead th:nth-child(2),
+    .stats-table thead th:nth-child(3) { text-align: left; }
+
+    .stats-table thead th:hover { color: #c084fc; }
+    .stats-table thead th.sort-active { color: #00ff87; }
+
+    .stats-table tbody tr {
+      border-bottom: 1px solid #1e1e3f;
+      transition: background 0.15s;
+    }
+
+    .stats-table tbody tr:hover { background: #1a1a35; }
+
+    .stats-table tbody td {
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .stats-table tbody td:nth-child(2),
+    .stats-table tbody td:nth-child(3) { text-align: left; }
+
+    .player-rank { font-weight: 700; color: #888; }
+    .top-3 .player-rank { color: #f59e0b; }
+
+    .player-name { font-weight: 700; color: #fff; }
+    .player-club { font-size: 12px; color: #888; margin-top: 1px; }
+
+    .stat-highlight { font-weight: 700; font-size: 16px; color: #00ff87; }
+
+    .nat-flag { font-size: 18px; }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .dot-cl { background: #00ff87; }
+    .dot-el { background: #f59e0b; }
+    .dot-conf { background: #60a5fa; }
+    .dot-rel { background: #ef4444; }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="pl-badge">PL</div>
+  <div>
+    <h1>Premier League</h1>
+    <p>2024/25 시즌 · 순위 및 선수 통계</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('standings', this)">순위표</div>
+  <div class="tab" onclick="switchTab('stats', this)">선수 통계</div>
+</div>
+
+<div class="container">
+
+  <!-- ── 순위표 ── -->
+  <div id="standings" class="section active">
+    <h2 class="section-title">리그 순위표</h2>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot dot-cl"></div> UCL 진출</div>
+      <div class="legend-item"><div class="legend-dot dot-el"></div> UEL 진출</div>
+      <div class="legend-item"><div class="legend-dot dot-conf"></div> UECL 진출</div>
+      <div class="legend-item"><div class="legend-dot dot-rel"></div> 강등</div>
+    </div>
+    <table class="standings-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>팀</th>
+          <th>경기</th>
+          <th>승</th>
+          <th>무</th>
+          <th>패</th>
+          <th>득점</th>
+          <th>실점</th>
+          <th>득실</th>
+          <th>승점</th>
+          <th>최근 5경기</th>
+        </tr>
+      </thead>
+      <tbody id="standings-body"></tbody>
+    </table>
+  </div>
+
+  <!-- ── 선수 통계 ── -->
+  <div id="stats" class="section">
+    <h2 class="section-title">선수 통계</h2>
+    <div class="stat-filters">
+      <button class="filter-btn active" onclick="setFilter('goals', this)">득점</button>
+      <button class="filter-btn" onclick="setFilter('assists', this)">어시스트</button>
+      <button class="filter-btn" onclick="setFilter('ga', this)">공격포인트</button>
+    </div>
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>선수</th>
+          <th>클럽</th>
+          <th>국적</th>
+          <th>경기</th>
+          <th id="th-goals" class="sort-active" onclick="setFilter('goals', null)">득점</th>
+          <th id="th-assists" onclick="setFilter('assists', null)">어시스트</th>
+          <th id="th-ga" onclick="setFilter('ga', null)">공격포인트</th>
+        </tr>
+      </thead>
+      <tbody id="stats-body"></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+  const standings = [
+    { rank: 1, rankClass: 'cl', name: 'Liverpool', icon: '🔴', played: 29, w: 21, d: 5, l: 3, gf: 68, ga: 32, form: ['W','W','W','D','W'] },
+    { rank: 2, rankClass: 'cl', name: 'Arsenal', icon: '🔴', played: 29, w: 18, d: 7, l: 4, gf: 58, ga: 30, form: ['W','W','D','W','W'] },
+    { rank: 3, rankClass: 'cl', name: 'Chelsea', icon: '🔵', played: 29, w: 17, d: 6, l: 6, gf: 60, ga: 40, form: ['W','L','W','W','D'] },
+    { rank: 4, rankClass: 'cl', name: 'Nottm Forest', icon: '🔴', played: 29, w: 16, d: 5, l: 8, gf: 44, ga: 30, form: ['W','D','W','L','W'] },
+    { rank: 5, rankClass: 'cl', name: 'Man City', icon: '🔵', played: 29, w: 15, d: 6, l: 8, gf: 56, ga: 42, form: ['L','W','W','D','W'] },
+    { rank: 6, rankClass: 'el', name: 'Newcastle', icon: '⚫', played: 29, w: 14, d: 7, l: 8, gf: 50, ga: 38, form: ['W','W','D','W','L'] },
+    { rank: 7, rankClass: 'el', name: 'Aston Villa', icon: '🟣', played: 29, w: 13, d: 8, l: 8, gf: 48, ga: 42, form: ['D','W','L','W','W'] },
+    { rank: 8, rankClass: 'conf', name: 'Tottenham', icon: '⚪', played: 29, w: 12, d: 6, l: 11, gf: 52, ga: 50, form: ['W','L','W','D','L'] },
+    { rank: 9, rankClass: '', name: 'Brighton', icon: '🔵', played: 29, w: 11, d: 8, l: 10, gf: 46, ga: 44, form: ['D','W','D','L','W'] },
+    { rank: 10, rankClass: '', name: 'Man United', icon: '🔴', played: 29, w: 11, d: 5, l: 13, gf: 38, ga: 46, form: ['L','D','W','L','W'] },
+    { rank: 11, rankClass: '', name: 'West Ham', icon: '🟣', played: 29, w: 10, d: 7, l: 12, gf: 40, ga: 50, form: ['W','D','L','D','W'] },
+    { rank: 12, rankClass: '', name: 'Everton', icon: '🔵', played: 29, w: 9,  d: 8, l: 12, gf: 34, ga: 44, form: ['L','W','D','L','D'] },
+    { rank: 13, rankClass: '', name: 'Fulham', icon: '⚫', played: 29, w: 9,  d: 7, l: 13, gf: 40, ga: 48, form: ['D','L','W','D','L'] },
+    { rank: 14, rankClass: '', name: 'Brentford', icon: '🔴', played: 29, w: 8,  d: 9, l: 12, gf: 38, ga: 48, form: ['W','D','L','D','W'] },
+    { rank: 15, rankClass: '', name: 'Crystal Palace', icon: '🔴', played: 29, w: 8,  d: 8, l: 13, gf: 36, ga: 46, form: ['L','D','W','D','L'] },
+    { rank: 16, rankClass: '', name: 'Wolves', icon: '🟡', played: 29, w: 7,  d: 8, l: 14, gf: 34, ga: 52, form: ['L','D','L','W','D'] },
+    { rank: 17, rankClass: '', name: 'Bournemouth', icon: '🔴', played: 29, w: 7,  d: 7, l: 15, gf: 38, ga: 56, form: ['L','W','D','L','L'] },
+    { rank: 18, rankClass: 'rel', name: 'Leicester', icon: '🔵', played: 29, w: 5,  d: 8, l: 16, gf: 32, ga: 58, form: ['L','L','D','W','L'] },
+    { rank: 19, rankClass: 'rel', name: 'Ipswich', icon: '🔵', played: 29, w: 4,  d: 8, l: 17, gf: 28, ga: 62, form: ['D','L','L','L','D'] },
+    { rank: 20, rankClass: 'rel', name: 'Southampton', icon: '🔴', played: 29, w: 2,  d: 6, l: 21, gf: 20, ga: 72, form: ['L','L','D','L','L'] },
+  ];
+
+  const players = [
+    { name: '모하메드 살라', club: 'Liverpool', nat: '🇪🇬', apps: 28, goals: 25, assists: 14 },
+    { name: '콜 팔머', club: 'Chelsea', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 29, goals: 19, assists: 10 },
+    { name: '얼링 홀란드', club: 'Man City', nat: '🇳🇴', apps: 26, goals: 18, assists: 5 },
+    { name: '알렉산더 이삭', club: 'Newcastle', nat: '🇸🇪', apps: 27, goals: 17, assists: 4 },
+    { name: '올리 왓킨스', club: 'Aston Villa', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 28, goals: 15, assists: 8 },
+    { name: '도미닉 솔란케', club: 'Tottenham', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 28, goals: 14, assists: 5 },
+    { name: '브라이언 음뵈모', club: 'Brighton', nat: '🇫🇷', apps: 27, goals: 14, assists: 6 },
+    { name: '버크라이 구이에', club: 'Brighton', nat: '🇸🇳', apps: 29, goals: 6, assists: 17 },
+    { name: '트렌트 알렉산더-아놀드', club: 'Liverpool', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 26, goals: 5, assists: 14 },
+    { name: '루이스 디아스', club: 'Liverpool', nat: '🇨🇴', apps: 27, goals: 13, assists: 7 },
+    { name: '가브리엘 마르티넬리', club: 'Arsenal', nat: '🇧🇷', apps: 28, goals: 12, assists: 8 },
+    { name: '필 포든', club: 'Man City', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 25, goals: 10, assists: 9 },
+    { name: '자레드 보웬', club: 'West Ham', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 29, goals: 11, assists: 6 },
+    { name: '안드레아스 페레이라', club: 'Fulham', nat: '🇧🇷', apps: 29, goals: 6, assists: 13 },
+    { name: '마르쿠스 라쇼드', club: 'Brentford', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 28, goals: 13, assists: 3 },
+    { name: '마르틴 오데고르', club: 'Arsenal', nat: '🇳🇴', apps: 24, goals: 7, assists: 11 },
+    { name: '아마드 디알로', club: 'Man United', nat: '🇨🇮', apps: 28, goals: 12, assists: 5 },
+    { name: '안투안 세메니요', club: 'Brentford', nat: '🇬🇭', apps: 27, goals: 10, assists: 6 },
+    { name: '크리스 우드', club: 'Nottm Forest', nat: '🇳🇿', apps: 29, goals: 14, assists: 2 },
+    { name: '완 비사카', club: 'West Ham', nat: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', apps: 25, goals: 3, assists: 9 },
+  ];
+
+  let currentFilter = 'goals';
+
+  function renderStandings() {
+    const tbody = document.getElementById('standings-body');
+    tbody.innerHTML = standings.map(t => {
+      const gd = t.gf - t.ga;
+      const pts = t.w * 3 + t.d;
+      const formHtml = t.form.map(r => `<div class="form-badge ${r}">${r}</div>`).join('');
+      return `
+        <tr>
+          <td class="rank ${t.rankClass}">${t.rank}</td>
+          <td>
+            <div class="team-cell">
+              <div class="team-icon">${t.icon}</div>
+              <span class="team-name">${t.name}</span>
+            </div>
+          </td>
+          <td>${t.played}</td>
+          <td>${t.w}</td>
+          <td>${t.d}</td>
+          <td>${t.l}</td>
+          <td>${t.gf}</td>
+          <td>${t.ga}</td>
+          <td>${gd > 0 ? '+' : ''}${gd}</td>
+          <td class="pts">${pts}</td>
+          <td><div class="form-badges">${formHtml}</div></td>
+        </tr>`;
+    }).join('');
+  }
+
+  function renderStats() {
+    const sorted = [...players].sort((a, b) => {
+      if (currentFilter === 'goals') return b.goals - a.goals;
+      if (currentFilter === 'assists') return b.assists - a.assists;
+      return (b.goals + b.assists) - (a.goals + a.assists);
+    });
+
+    document.getElementById('th-goals').className = currentFilter === 'goals' ? 'sort-active' : '';
+    document.getElementById('th-assists').className = currentFilter === 'assists' ? 'sort-active' : '';
+    document.getElementById('th-ga').className = currentFilter === 'ga' ? 'sort-active' : '';
+
+    const tbody = document.getElementById('stats-body');
+    tbody.innerHTML = sorted.map((p, i) => {
+      const highlight = currentFilter === 'goals' ? p.goals
+                      : currentFilter === 'assists' ? p.assists
+                      : p.goals + p.assists;
+      const isTop3 = i < 3 ? 'top-3' : '';
+      return `
+        <tr class="${isTop3}">
+          <td class="player-rank">${i + 1}</td>
+          <td>
+            <div class="player-name">${p.name}</div>
+          </td>
+          <td>
+            <div style="font-size:13px;color:#ccc;">${p.club}</div>
+          </td>
+          <td class="nat-flag">${p.nat}</td>
+          <td>${p.apps}</td>
+          <td ${currentFilter==='goals'?'class="stat-highlight"':''}>${p.goals}</td>
+          <td ${currentFilter==='assists'?'class="stat-highlight"':''}>${p.assists}</td>
+          <td ${currentFilter==='ga'?'class="stat-highlight"':''}>${p.goals + p.assists}</td>
+        </tr>`;
+    }).join('');
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    el.classList.add('active');
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    else {
+      const map = { goals: 0, assists: 1, ga: 2 };
+      document.querySelectorAll('.filter-btn')[map[filter]]?.classList.add('active');
+    }
+    renderStats();
+  }
+
+  renderStandings();
+  renderStats();
+</script>
+</body>
+</html>
